@@ -1,5 +1,5 @@
 const search_ticket_button = document.getElementById('search-ticket-button');
-let baseURL = `https://honest-wing-5796-production.up.railway.app`;
+let baseURL = API_BASE_URL;
 const currUserId = JSON.parse(localStorage.getItem('uuid'));
 if(currUserId == null){
     alert("Please Login to Cancel Ticket...!");

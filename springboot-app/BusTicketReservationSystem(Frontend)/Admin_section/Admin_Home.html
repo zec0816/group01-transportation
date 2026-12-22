@@ -1,111 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard</title>
-  <!-- Include Bootstrap CSS -->
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css">
-  <!-- Include custom CSS -->
-  <link rel="stylesheet" href="./styles/styles.css">
-  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
-    integrity="sha512-wOJyo+gUKDgjFhfSkZUE1L5N9Z9n4pM0ZI7wD7pJblCaa1Q0vyenKwp/AwFp/5ucHhBO1u3lshUWBE1ZLM9zg=="
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
-  <!-- jQuery -->
-  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-  <!-- Include SweetAlert2 CSS -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.1.4/dist/sweetalert2.min.css">
-
-  <!-- Include SweetAlert2 JS -->
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.1.4/dist/sweetalert2.all.min.js"></script>
-
-  <!-- Bootstrap JavaScript -->
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
-
+  <title>Dashboard · Book My Bus Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/admin.css">
 </head>
+<body data-page="dashboard">
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <div><h1>Dashboard</h1><p>Today's operations at a glance</p></div>
+      <a class="btn btn-primary" href="trips.html"><i class="bi bi-calendar-plus me-1"></i>Schedule a trip</a>
+    </div>
 
-<body>
-  <div class="container-fluid">
-    <div class="row">
-      <!-- Sidebar -->
-      <div class="col-md-3 sidebar">
-        <div class="logo">
-          <img src="../User-Side/images/Book_My_Bus_Logo.png"
-            alt="Website Logo">
+    <div class="row g-3 mb-4" id="stats"></div>
+
+    <div class="row g-3">
+      <div class="col-xl-7">
+        <div class="card h-100">
+          <div class="card-header d-flex justify-content-between">Next departures <a href="trips.html" class="small">All trips</a></div>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead><tr><th>Departure</th><th>Route</th><th>Bus</th><th>Seats left</th><th>Status</th></tr></thead>
+              <tbody id="next-trips"></tbody>
+            </table>
+          </div>
         </div>
-        <ul class="nav flex-column">
-          <li class="nav-item">
-            <a class="nav-link active" href="./Admin_Home.html">Dashboard</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="./Admin_User_Deatils.html">Users</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="./bus.html">Buses</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="./AddBus.html">Add New Buses</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="./route.html">Routes</a>
-          </li>
-          <li class="nav-item">
-            <a id="logout" class="nav-link" href="#" data-toggle="modal" data-target="#logoutModal">
-              <i class="fas fa-sign-out-alt"></i> Logout
-            </a>
-          </li>
-        </ul>
       </div>
-      <!-- Content -->
-      <div class="col-md-9 content">
-        <h1>Dashboard</h1>
-        <div class="row" id="cards_show">
-          <div class="col-md-6">
-            <div class="card reservation-card">
-              <div class="card-body"  style="background-color: #FFC107">
-                <h5 class="card-title">Reservation</h5>
-                <div class="card-text ui-widgets" id="card-1">
-                  <div class="ui-values" id="res-id">85%</div>
-                  <div class="ui-labels">Reservation</div>
-              </div>
-            </div>
-           
-           
-          </div>
-          </div>
-      
-        
-      
-      <div class="col-md-6">
+      <div class="col-xl-5">
+        <div class="card mb-3">
+          <div class="card-header d-flex justify-content-between">Fleet alerts (30 days) <a href="maintenance.html" class="small">Details</a></div>
+          <ul class="list-group list-group-flush" id="alerts"></ul>
+        </div>
         <div class="card">
-          <div class="card-body" >
-            <h5 class="card-title">FeedBack</h5>
-            <div class="card-text ui-widgets" id="card-1" style="background-color: #FFC107;">
-              <div class="ui-values">45%</div>
-              <div class="ui-labels">FeedBack</div>
-          </div>
-          </div>
+          <div class="card-header d-flex justify-content-between">Trips at risk (7 days) <a href="maintenance.html" class="small">Fix</a></div>
+          <ul class="list-group list-group-flush" id="at-risk"></ul>
         </div>
       </div>
     </div>
-    <div class="month_Chart">
-      <h2 class="heading">Monthly Chart</h2>
+  </main>
+</div>
 
-      <div id="myChart"></div>
-    </div>
-  </div>
-
-  </div>
-
-  </div>
-
-  <!-- Include Bootstrap JS -->
-  <script src="https://code.jquery.com/jquery-3.3.1.slim.min.js"></script>
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.bundle.min.js"></script>
-  <script src="./scripts/Admin_Home.js"></script>
-  <script src="./scripts/logout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../config.js"></script>
+<script src="./assets/admin.js"></script>
+<script src="./scripts/dashboard.js"></script>
 </body>
-
 </html>

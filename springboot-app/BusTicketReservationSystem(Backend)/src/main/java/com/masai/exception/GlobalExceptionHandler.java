@@ -6,10 +6,12 @@ import java.time.LocalDateTime;
 import org.springframework.data.crossstore.ChangeSetPersister.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 
 import jakarta.el.MethodNotFoundException;
@@ -147,6 +149,49 @@ public class GlobalExceptionHandler {
 		return new ResponseEntity<MyErrorDetails>(err, HttpStatus.BAD_REQUEST);
 		
 	}
+	// ---------------- Module 2: Route, Fleet & Trip Scheduling ----------------
+
+	@ExceptionHandler(SchedulingException.class)
+	public ResponseEntity<MyErrorDetails> schedulingExceptionHandler(SchedulingException se, WebRequest req) {
+		return new ResponseEntity<MyErrorDetails>(details(se.getMessage(), req), HttpStatus.BAD_REQUEST);
+	}
+
+	@ExceptionHandler(DriverException.class)
+	public ResponseEntity<MyErrorDetails> driverExceptionHandler(DriverException de, WebRequest req) {
+		return new ResponseEntity<MyErrorDetails>(details(de.getMessage(), req), HttpStatus.BAD_REQUEST);
+	}
+
+	/** Time clash or bus/driver not allowed to operate: 409 Conflict. */
+	@ExceptionHandler(ScheduleConflictException.class)
+	public ResponseEntity<MyErrorDetails> scheduleConflictHandler(ScheduleConflictException ce, WebRequest req) {
+		log.warn("Schedule conflict: {}", ce.getMessage());
+		return new ResponseEntity<MyErrorDetails>(details(ce.getMessage(), req), HttpStatus.CONFLICT);
+	}
+
+	/** Malformed JSON, unknown enum value or bad date format: 400 instead of 500. */
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<MyErrorDetails> unreadableBodyHandler(HttpMessageNotReadableException ne, WebRequest req) {
+		return new ResponseEntity<MyErrorDetails>(
+				details("Request body could not be read: " + ne.getMostSpecificCause().getMessage(), req),
+				HttpStatus.BAD_REQUEST);
+	}
+
+	/** Wrong type in a path or query parameter (e.g. date=abc): 400 instead of 500. */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	public ResponseEntity<MyErrorDetails> typeMismatchHandler(MethodArgumentTypeMismatchException me, WebRequest req) {
+		return new ResponseEntity<MyErrorDetails>(
+				details("Invalid value '" + me.getValue() + "' for parameter '" + me.getName() + "'", req),
+				HttpStatus.BAD_REQUEST);
+	}
+
+	private MyErrorDetails details(String message, WebRequest req) {
+		MyErrorDetails err = new MyErrorDetails();
+		err.setTimestamp(LocalDateTime.now());
+		err.setMessage(message);
+		err.setDetails(req.getDescription(false));
+		return err;
+	}
+
 	@ExceptionHandler(NoHandlerFoundException.class)
 	public ResponseEntity<MyErrorDetails> NoHandlerFoundExceptionHandler(NoHandlerFoundException se, WebRequest req){
 	

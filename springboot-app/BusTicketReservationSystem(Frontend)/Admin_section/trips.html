@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trips · Book My Bus Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/admin.css">
+</head>
+<body data-page="trips">
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <div><h1>Trips</h1><p>Dated departures: schedule, reassign, delay or cancel</p></div>
+      <button class="btn btn-primary" onclick="openSchedule()"><i class="bi bi-plus-lg me-1"></i>Schedule trip</button>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <form class="filter-bar" id="filter-form">
+          <div><label class="form-label">Date</label><input type="date" name="date" class="form-control form-control-sm"></div>
+          <div><label class="form-label">Route</label><select name="routeId" id="filter-route" class="form-select form-select-sm"></select></div>
+          <div><label class="form-label">Status</label>
+            <select name="status" class="form-select form-select-sm">
+              <option value="">All</option><option>SCHEDULED</option><option>DELAYED</option><option>DEPARTED</option>
+              <option>COMPLETED</option><option>CANCELLED</option></select></div>
+          <div><button class="btn btn-sm btn-primary">Filter</button>
+            <button type="button" class="btn btn-sm btn-light" onclick="clearFilter()">Clear</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>#</th><th>Departure</th><th>Arrival</th><th>Route</th><th>Bus</th><th>Driver</th><th>Seats left</th><th>Status</th><th></th></tr></thead>
+          <tbody id="trips"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- schedule -->
+<div class="modal fade" id="schedule-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="schedule-form">
+      <div class="modal-header"><h5 class="modal-title">Schedule a trip</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Route</label><select name="routeId" class="form-select" required data-list="routes"></select></div>
+        <div class="mb-3"><label class="form-label">Bus</label><select name="busId" class="form-select" required data-list="buses"></select></div>
+        <div class="mb-3"><label class="form-label">Driver</label><select name="driverId" class="form-select" required data-list="drivers"></select></div>
+        <div class="row g-3">
+          <div class="col"><label class="form-label">Departure</label><input name="departureTime" type="datetime-local" class="form-control" required></div>
+          <div class="col"><label class="form-label">Arrival <span class="text-muted small">(optional)</span></label><input name="arrivalTime" type="datetime-local" class="form-control"></div>
+        </div>
+        <div class="form-text">Leave arrival empty to use the route's travel time. The bus and driver are checked for
+          time clashes (30-minute turnaround), road tax, permit, maintenance and licence.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="schedule-save">Schedule</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- reassign -->
+<div class="modal fade" id="assign-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="assign-form">
+      <div class="modal-header"><h5 class="modal-title" id="assign-title">Reassign trip</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Bus</label><select name="busId" class="form-select" data-list="buses"></select></div>
+        <div class="mb-3"><label class="form-label">Driver</label><select name="driverId" class="form-select" data-list="drivers"></select></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="assign-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- delay / cancel -->
+<div class="modal fade" id="disrupt-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="disrupt-form">
+      <div class="modal-header"><h5 class="modal-title" id="disrupt-title"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-3" id="minutes-group"><label class="form-label">Delay (minutes)</label>
+          <input name="minutes" type="number" min="1" max="720" class="form-control"></div>
+        <div class="mb-3"><label class="form-label">Reason (sent to passengers)</label>
+          <input name="reason" class="form-control" required placeholder="e.g. Heavy traffic at Rawang"></div>
+        <div class="alert alert-info small mb-0"><i class="bi bi-bell me-1"></i>Every passenger booked on this trip is notified.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Back</button>
+        <button class="btn btn-danger" id="disrupt-save">Confirm</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- seat map -->
+<div class="modal fade" id="seat-modal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="seat-title">Seat map</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body text-center" id="seat-body"></div>
+  </div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../config.js"></script>
+<script src="./assets/admin.js"></script>
+<script src="./scripts/trips.js"></script>
+</body>
+</html>

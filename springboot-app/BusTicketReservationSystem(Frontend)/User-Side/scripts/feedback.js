@@ -1,5 +1,5 @@
 let userName = JSON.parse(localStorage.getItem("username")) || "";
-let baseURL = `https://honest-wing-5796-production.up.railway.app`;
+let baseURL = API_BASE_URL;
 if(userName==""){
     openCustomAlert("Please Login First");
 }else{
