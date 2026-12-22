@@ -5,7 +5,7 @@ let fetchedBusContainer = document.getElementById('fetched-bus-container');
 const currUser = JSON.parse(localStorage.getItem('uuid'));
 let busDetails = [];
 
-let baseURL = `https://honest-wing-5796-production.up.railway.app`;
+let baseURL = API_BASE_URL;
 
 function createBusDiv(bus, departureDate){
 

@@ -1,5 +1,5 @@
 const moving_bus = document.querySelector('#moving-bus');
-let baseURL = `https://honest-wing-5796-production.up.railway.app`;
+let baseURL = API_BASE_URL;
 ////////////////////
 //custome alert
 function openCustomAlert(message) {

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drivers · Book My Bus Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/admin.css">
+</head>
+<body data-page="drivers">
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <div><h1>Drivers</h1><p>Licence validity is checked whenever a driver is given a trip</p></div>
+      <button class="btn btn-primary" onclick="openDriver()"><i class="bi bi-plus-lg me-1"></i>Add driver</button>
+    </div>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>ID</th><th>Name</th><th>Licence no.</th><th>Licence expiry</th><th>Phone</th><th>Status</th><th></th></tr></thead>
+          <tbody id="drivers"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="driver-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="driver-form">
+      <div class="modal-header"><h5 class="modal-title" id="driver-title">Add driver</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <input type="hidden" name="driverId">
+        <div class="mb-3"><label class="form-label">Full name</label><input name="fullName" class="form-control" required></div>
+        <div class="row g-3 mb-3">
+          <div class="col"><label class="form-label">Licence number</label><input name="licenceNumber" class="form-control" required placeholder="PSV880101"></div>
+          <div class="col"><label class="form-label">Licence expiry</label><input name="licenceExpiry" type="date" class="form-control" required></div>
+        </div>
+        <div class="row g-3">
+          <div class="col"><label class="form-label">Phone</label><input name="phone" class="form-control" placeholder="0123456789" pattern="01\d{8,9}"
+            title="Malaysian mobile number, e.g. 0123456789"></div>
+          <div class="col"><label class="form-label">Status</label>
+            <select name="status" class="form-select"><option>ACTIVE</option><option>ON_LEAVE</option><option>INACTIVE</option></select></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="driver-save">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="schedule-modal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title" id="schedule-title">Duty roster</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body p-0">
+        <table class="table"><thead><tr><th>Trip</th><th>Departure</th><th>Arrival</th><th>Route</th><th>Bus</th><th>Status</th></tr></thead>
+          <tbody id="schedule"></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../config.js"></script>
+<script src="./assets/admin.js"></script>
+<script src="./scripts/drivers.js"></script>
+</body>
+</html>

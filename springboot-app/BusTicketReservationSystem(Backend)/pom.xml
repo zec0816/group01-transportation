@@ -16,6 +16,9 @@
 	<description>Demo project for Spring Boot</description>
 	<properties>
 		<java.version>17</java.version>
+		<!-- Byte Buddy (used by Hibernate proxies, Mockito and RandomString) aligned to one
+		     version that supports current JDKs; 1.11.17 broke Mockito and JDK 21+ -->
+		<byte-buddy.version>1.17.6</byte-buddy.version>
 	</properties>
 	<dependencies>
 		<dependency>
@@ -42,13 +45,18 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Module 2: in-memory database so integration tests do not need MySQL -->
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
 		<!-- https://mvnrepository.com/artifact/io.springfox/springfox-boot-starter -->
 		<!--<dependency> <groupId>io.springfox</groupId> <artifactId>springfox-boot-starter</artifactId> 
 			<version>3.0.0</version> </dependency> -->
 		<dependency>
 			<groupId>net.bytebuddy</groupId>
 			<artifactId>byte-buddy</artifactId>
-			<version>1.11.17</version>
 		</dependency>
 
 		<dependency>
