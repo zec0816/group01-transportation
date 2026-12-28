@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.bookmybus</groupId>
+        <artifactId>bookmybus-osgi</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>bookmybus-commands</artifactId>
+    <packaging>bundle</packaging>
+    <name>BookMyBus :: Commands (Karaf shell CLI)</name>
+    <description>The user interface: Karaf shell commands that call the services in the registry.
+        Module 2 commands live in the "fleet" scope.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.bookmybus</groupId>
+            <artifactId>bookmybus-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.karaf.shell</groupId>
+            <artifactId>org.apache.karaf.shell.core</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <Bundle-SymbolicName>com.bookmybus.commands</Bundle-SymbolicName>
+                        <Export-Package/>
+                        <Private-Package>com.bookmybus.commands.*</Private-Package>
+                        <!-- Karaf scans these packages for @Command/@Service classes -->
+                        <Karaf-Commands>*</Karaf-Commands>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

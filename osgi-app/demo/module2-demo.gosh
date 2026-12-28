@@ -1,0 +1,41 @@
+# Module 2 demo: in the Karaf console run   source file:/<path-to>/osgi-app/demo/module2-demo.gosh
+# Needs an empty bookmybus database so the ids below match.
+echo "==== route + stop"
+fleet:route-add "Kuala Lumpur" Penang 355 300
+fleet:stop-add --km 205 --minutes 150 1 Ipoh
+fleet:route-show 1
+echo "==== layouts"
+fleet:layout-list
+fleet:layout-map 1
+echo "==== buses + drivers"
+fleet:bus-add --name "Express One" --type AC --road-tax 2027-12-31 --permit 2027-12-31 --next-service 2027-03-01 WXY1234 1
+fleet:bus-add --name "Express Two" --type NON_AC --road-tax 2027-01-10 --permit 2027-12-31 --next-service 2027-03-01 BCD567 2
+fleet:bus-add bad-plate 1
+fleet:driver-add --phone 0123456789 "Ahmad Ali" D1234567 2028-06-30
+fleet:driver-add --phone 0198765432 "Siti Aminah" D7654321 2028-06-30
+fleet:bus-list
+fleet:bus-list --type AC
+fleet:driver-list
+echo "==== trip + clash"
+fleet:trip-schedule 1 1 1 "2027-01-05 08:00"
+fleet:trip-schedule 1 1 2 "2027-01-05 12:00"
+echo "==== timetable"
+fleet:timetable-add 1 2 2 09:00 MON,WED,FRI 2027-01-04 2027-01-20
+fleet:timetable-generate 1
+fleet:timetable-list
+fleet:trip-list
+echo "==== maintenance + at risk"
+fleet:maintenance-start --end 2027-01-07 --desc "Aircond repair" 2 REPAIR 2027-01-06
+fleet:trips-at-risk --days 30
+fleet:trip-assign --bus 1 3
+fleet:maintenance-history 2
+echo "==== delay / cancel"
+fleet:trip-delay 1 45 "Heavy traffic at Rawang"
+fleet:trip-cancel 2 "Low demand"
+fleet:trip-show 1
+fleet:trip-seatmap 1
+fleet:trip-search "Kuala Lumpur" Penang 2027-01-05
+fleet:driver-schedule --from 2027-01-01 --to 2027-01-31 1
+echo "==== alerts"
+fleet:fleet-alerts
+fleet:bus-check --date 2027-01-11 2
