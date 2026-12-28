@@ -1,53 +1,173 @@
-# Book-My-Bus on OSGi (Apache Karaf): Module 2
+# Book-My-Bus on OSGi (Apache Karaf)
 
-Module 2 (Route, Fleet & Trip Scheduling) runs as OSGi bundles on Apache Karaf 4.4, wired with Declarative Services. It has no web front end: you work through the Karaf shell, where the commands are in the `fleet:` scope.
+This is the OSGi version of Book-My-Bus. Each module is one OSGi bundle running on Apache Karaf 4.4, and the bundles are wired together with Declarative Services (`@Component` / `@Reference`). There is no web front end: every module is used through Karaf shell commands.
 
-| Bundle | What it holds |
-|---|---|
-| `bookmybus-api` | Model POJOs, DTOs, exceptions and the service interfaces (`FleetService`, `DatabaseService`, `FeedbackService`, `TripPassengerProvider`). It is the only bundle that exports packages. |
-| `bookmybus-persistence` | `DatabaseServiceImpl`: plain JDBC to MySQL 8 (Connector/J is embedded). It is the only bundle that knows the DB credentials. |
-| `bookmybus-fleet` | `FleetServiceImpl`: all the Module 2 business rules. It needs `DatabaseService`. `FeedbackService` (Module 5) and `TripPassengerProvider` (Module 3) are optional. |
-| `bookmybus-commands` | 45 Karaf shell commands (`fleet:*`) that call `FleetService`. |
-| `bookmybus-features` | `features.xml`, which installs everything with one command. |
+- **Stack:** JDK 17, Maven 3.8+, Apache Karaf 4.4 (Felix SCR), plain JDBC, MySQL 8 (database `bookmybus`).
+- **Separate from Spring Boot:** the Spring Boot app in `springboot-app/` uses its own database (`masaidb`). The two apps don't share data.
+
+## Bundles
+
+| Bundle | Owner | Status | What it holds |
+|---|---|---|---|
+| `bookmybus-api` | **shared** | in use | Models, DTOs, exceptions and every service interface. It is the only bundle that exports packages. |
+| `bookmybus-persistence` | **shared** | done | `DatabaseServiceImpl`: plain JDBC to MySQL 8 (Connector/J is embedded). It is the only bundle that knows the DB credentials. |
+| `bookmybus-user` | Module 1 | to do | `UserServiceImpl` |
+| `bookmybus-fleet` | Module 2 | done | `FleetServiceImpl`: routes, fleet and trip scheduling ([details below](#module-2-route-fleet--trip-scheduling)) |
+| `bookmybus-booking` | Module 3 | to do | `BookingServiceImpl`, which also implements `TripPassengerProvider` |
+| `bookmybus-payment` | Module 4 | to do | `PaymentServiceImpl` |
+| `bookmybus-feedback` | Module 5 | to do | `FeedbackServiceImpl`, which implements `FeedbackService` |
+| `bookmybus-commands` | **shared** | in use | The Karaf shell commands, with one package and one command scope per module |
+| `bookmybus-features` | **shared** | in use | `features.xml`: one Karaf feature per module |
+
+## Folder structure when every module is done
+
+```
+osgi-app/
+├── pom.xml                         parent pom: lists every bundle as a <module>
+├── README.md
+├── demo/                           one demo script per module (moduleN-demo.gosh)
+├── bookmybus-api/                  SHARED
+│   └── src/main/java/com/bookmybus/api/
+│       ├── model/                  e.g. Route, Bus, Trip, User, Booking, Payment, Feedback
+│       ├── dto/
+│       ├── exception/
+│       └── service/
+│           ├── DatabaseService.java
+│           ├── UserService.java            Module 1
+│           ├── FleetService.java           Module 2
+│           ├── TripPassengerProvider.java  defined by Module 2, implemented by Module 3
+│           ├── BookingService.java         Module 3
+│           ├── PaymentService.java         Module 4
+│           └── FeedbackService.java        Module 5
+├── bookmybus-persistence/          SHARED
+├── bookmybus-user/                 Module 1
+├── bookmybus-fleet/                Module 2
+├── bookmybus-booking/              Module 3
+├── bookmybus-payment/              Module 4
+├── bookmybus-feedback/             Module 5
+├── bookmybus-commands/             SHARED
+│   └── src/main/java/com/bookmybus/commands/
+│       ├── user/      user:*
+│       ├── fleet/     fleet:*
+│       ├── booking/   booking:*
+│       ├── payment/   payment:*
+│       └── feedback/  feedback:*
+└── bookmybus-features/             SHARED: src/main/feature/features.xml
+```
+
+## Rules for working together
+
+`bookmybus-api`, the parent `pom.xml`, `bookmybus-commands` and `features.xml` are shared by everyone:
+
+- **Add only your own files**, plus your own `<module>` line in the parent `pom.xml` and your own feature in `features.xml`.
+- **Don't change other people's interfaces without telling them.** Every bundle compiles against `bookmybus-api`, so changing someone else's interface or model can break their bundle.
+- **Keep the database credentials in `bookmybus-persistence`.** Every other bundle gets connections through `DatabaseService`, never with a URL or password of its own.
+- **Use your own table names** and create them when your bundle starts (see `bookmybus-fleet/.../internal/Schema.java`). Don't alter other modules' tables.
+- **Never commit the MySQL password.** Pass it in the `DB_PASSWORD` environment variable.
+
+## Adding your module
+
+Copy the pattern of `bookmybus-fleet`:
+
+1. **Interface.** Put `<Name>Service.java` in `bookmybus-api/.../service/`, and your models, DTOs and exceptions in the matching packages.
+2. **Bundle.** Create `bookmybus-<name>/` with a `pom.xml` copied from `bookmybus-fleet/pom.xml`; change the artifactId, name and `Private-Package`. Then add `<module>bookmybus-<name></module>` to the parent `pom.xml`.
+3. **Implementation.** Write `<Name>ServiceImpl` with:
+   ```java
+   @Component(service = <Name>Service.class, immediate = true)
+   public class <Name>ServiceImpl implements <Name>Service {
+       @Reference
+       private DatabaseService db;
+       ...
+   }
+   ```
+   Use `PreparedStatement`s for every query. Add a `@Reference` to any other module's service you call; make it `cardinality = OPTIONAL` if your module should still work without it.
+4. **Commands.** Put your commands in `bookmybus-commands/.../commands/<name>/`. Use `@Command(scope = "<name>", name = "...")` and `@Service`, and get your service with `@Reference`. See `commands/fleet/FleetCommand.java` for the base class pattern.
+   > Karaf registers the commands bundle only when *every* required `@Reference` in it can be found. Because all modules share this bundle, install the whole system (`feature:install bookmybus-all`) to use everyone's commands, or each module's commands will wait for the other modules' services.
+5. **Feature.** Add a feature to `bookmybus-features/src/main/feature/features.xml` that lists your bundle, then add it to the `bookmybus-all` feature.
+6. **Tests and demo.** Add unit tests (see `FleetServiceImplTest`, which uses H2 in MySQL mode) and a `demo/<module>-demo.gosh` script.
 
 ## Build
 
 You need JDK 17 and Maven 3.8+.
 
-```
+```powershell
 cd osgi-app
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
 mvn clean install
 ```
 
+This builds every bundle, runs the tests and installs the jars into your local Maven repository, which is where Karaf loads them from.
+
 ## Run
 
-1. Start MySQL 8. The `bookmybus` database is created on first use, and the tables are created when the fleet bundle starts.
-2. Start Karaf with JDK 17 and the DB password in an environment variable. The DB user defaults to `root`; set `DB_USERNAME` to change it.
+1. Start MySQL 8. The `bookmybus` database is created on first use, and each bundle creates its tables when it starts.
+2. Start Karaf from PowerShell with JDK 17 and the DB password. The DB user defaults to `root`; set `DB_USERNAME` to change it.
    ```powershell
    $env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
    $env:DB_PASSWORD = "<your mysql password>"
    C:\Tools\apache-karaf-4.4.14\bin\karaf.bat
    ```
-3. In the Karaf console:
+3. In the Karaf console (`karaf@root()>`), add the feature repository and install a module:
    ```
    feature:repo-add mvn:com.bookmybus/bookmybus-features/1.0.0-SNAPSHOT/xml/features
    feature:install bookmybus-module2
    bundle:list | grep -i bookmybus
    scr:list | grep -i bookmybus
    ```
-4. Type `fleet:` and press Tab to list the commands. `fleet:<command> --help` shows a command's usage.
+   Karaf remembers installed features, so you only do this once.
+4. Type a scope such as `fleet:` and press Tab to list its commands. `<scope>:<command> --help` shows a command's usage.
 
-Settings are changed through Config Admin, for example:
+Useful Karaf commands:
+
+| Command | What it does |
+|---|---|
+| `bundle:update com.bookmybus.<name>` | Loads a bundle you rebuilt, without restarting Karaf |
+| `log:display` | Shows the log; add `\| grep <text>` to filter |
+| `source file:/C:/.../osgi-app/demo/<file>.gosh` | Runs a demo script |
+| `system:shutdown -f` | Stops Karaf (or press Ctrl+D) |
+
+Common problems:
+- **"Too many arguments":** Karaf reads options **before** positional arguments: `fleet:stop-add --km 205 1 Ipoh`, not `fleet:stop-add 1 Ipoh --km 205`.
+- **Typing `$env:...` at the `karaf@root()>` prompt:** those are PowerShell lines. Exit Karaf first.
+- **Starting again with an empty database:** stop Karaf, run `DROP DATABASE IF EXISTS bookmybus` in MySQL, then start Karaf again.
+
+---
+
+## Module 2: Route, Fleet & Trip Scheduling
+
+**Owner:** Tan Zec Vone (22056600)
+**Bundles:** `bookmybus-fleet` (service), `commands/fleet` (CLI), feature `bookmybus-module2`
+
+`FleetServiceImpl` manages routes and stops, seat layouts, buses, drivers, trips, timetables, maintenance and compliance. It is a Declarative Services component:
+
+- `@Reference DatabaseService` is required: the component only starts once the persistence bundle is up.
+- `FeedbackService` (Module 5) and `TripPassengerProvider` (Module 3) are optional, dynamic references, so Module 2 runs on its own and those bundles can be added or removed while Karaf is running.
+
+### Business rules
+
+- **Time clashes:** a bus or driver can't be on two trips at once, and needs a 30-minute turnaround between trips.
+- **Compliance:** a bus can't be scheduled if it is retired, its road tax or permit has expired, its service is overdue, or it is in maintenance. A driver can't be scheduled unless they are active and their licence is valid. Overnight trips are checked on every day they cover.
+- **Seat layouts:** VIP 2+1 has 27 seats; Standard 2+2 has 44 seats. Both are created on first start.
+- **Timetables:** a timetable generates trips for up to 92 days at a time. Any date it can't use is skipped with the reason shown. A duplicate timetable (same route, same time, same days, overlapping dates) is rejected.
+- **Maintenance:** a bus can have only one maintenance job at a time. Starting one lists the upcoming trips that now need another bus.
+- **Delays and cancellations:** a delay is 1 to 720 minutes and needs a reason; a cancellation needs a reason. Booked passengers are notified after the change is saved.
+- **Validation:** Malaysian plate numbers (e.g. `WXY1234`) and phone numbers (e.g. `0123456789`).
+
+### Settings
+
+Change these through Config Admin, for example:
 ```
 config:edit com.bookmybus.fleet
 config:property-set turnaroundBufferMinutes 45
 config:update
 ```
-The PIDs are `com.bookmybus.fleet` (turnaroundBufferMinutes, serviceIntervalDays, alertWindowDays, maxGenerationDays) and `com.bookmybus.persistence` (url, user, password).
 
-> Note: Karaf reads options **before** positional arguments, e.g. `fleet:stop-add --km 205 1 Ipoh`, not `fleet:stop-add 1 Ipoh --km 205`.
+| PID | Properties |
+|---|---|
+| `com.bookmybus.fleet` | `turnaroundBufferMinutes` (30), `serviceIntervalDays` (90), `alertWindowDays` (30), `maxGenerationDays` (92) |
+| `com.bookmybus.persistence` | `url`, `user`, `password` |
 
-## Commands
+### Commands (`fleet:` scope)
 
 | Area | Commands |
 |---|---|
@@ -61,7 +181,7 @@ The PIDs are `com.bookmybus.fleet` (turnaroundBufferMinutes, serviceIntervalDays
 
 Dates take `yyyy-MM-dd`, `today`, `tomorrow` or `+N`. Date-times take `"yyyy-MM-dd HH:mm"`. Days take `MON,WED,FRI`, `MON-FRI`, `DAILY`, `WEEKDAYS` or `WEEKENDS`.
 
-## Demo
+### Demo
 
 On an empty `bookmybus` database, run:
 ```
@@ -74,9 +194,15 @@ The script creates a route with a stop, two buses, two drivers and a trip. It th
 - a delay and a cancellation
 - fleet alerts and a compliance check
 
-## How Module 2 links to the other modules
+### What Module 2 provides and needs
 
-- **Module 5 (FeedbackService):** delay and cancel notices go to `FeedbackService.notify(...)` after the transaction commits. If the Module 5 bundle is not installed, the notices are logged as `[SIMULATED NOTIFICATION]`.
-- **Module 3 (TripPassengerProvider):** supplies the passengers booked on a trip. When it is missing, the affected passenger list is empty.
+| Direction | Interface | Other module | What happens without it |
+|---|---|---|---|
+| Provides | `FleetService` | Module 3 (looks up and searches trips, reads seats) | n/a |
+| Needs (required) | `DatabaseService` | shared persistence | Module 2 does not start |
+| Needs (optional) | `FeedbackService.notify(userId, type, msg)` | Module 5 | Delay and cancel notices are logged as `[SIMULATED NOTIFICATION]`; see them with `log:display \| grep SIMULATED` |
+| Needs (optional) | `TripPassengerProvider.passengersOf(trip)` | Module 3 | No passengers are listed for a delay or cancellation |
 
-Both are optional, dynamic references, so Module 2 runs alone, and other bundles can be installed or removed while Karaf is running.
+**For Module 3:** implement `TripPassengerProvider` in your booking bundle (`@Component(service = TripPassengerProvider.class)`). When a booking changes a trip's free seats, keep the `available_seats` column of the `trip` table in step.
+
+**For Module 5:** implement `FeedbackService`, keeping the `notify(Long userId, NotificationType type, String msg)` method as it is, and add your other methods.

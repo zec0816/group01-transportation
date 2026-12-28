@@ -37,4 +37,11 @@
         <feature>bookmybus-fleet</feature>
         <feature>bookmybus-commands</feature>
     </feature>
+
+    <!-- add your module's features above this line (e.g. bookmybus-user, bookmybus-module1) -->
+
+    <!-- the whole system: add each module's feature here when it is ready -->
+    <feature name="bookmybus-all" version="${project.version}">
+        <feature>bookmybus-module2</feature>
+    </feature>
 </features>
