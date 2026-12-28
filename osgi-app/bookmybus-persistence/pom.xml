@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.bookmybus</groupId>
+        <artifactId>bookmybus-osgi</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>bookmybus-persistence</artifactId>
+    <packaging>bundle</packaging>
+    <name>BookMyBus :: Persistence (DatabaseService)</name>
+    <description>Provides DatabaseService: JDBC connections to MySQL. The only bundle holding DB settings.</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.bookmybus</groupId>
+            <artifactId>bookmybus-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.service.component.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.osgi</groupId>
+            <artifactId>org.osgi.service.metatype.annotations</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <!-- embedded inside the bundle: no separate driver bundle or DriverManager lookup needed -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.google.protobuf</groupId>
+                    <artifactId>protobuf-java</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.felix</groupId>
+                <artifactId>maven-bundle-plugin</artifactId>
+                <configuration>
+                    <instructions>
+                        <Bundle-SymbolicName>com.bookmybus.persistence</Bundle-SymbolicName>
+                        <Private-Package>com.bookmybus.persistence</Private-Package>
+                        <Export-Package/>
+                        <Embed-Dependency>mysql-connector-j;scope=compile|runtime</Embed-Dependency>
+                        <Embed-Transitive>false</Embed-Transitive>
+                        <!-- the driver's optional features (X DevAPI, OCI, telemetry...) are not used -->
+                        <Import-Package>
+                            com.bookmybus.api.*,
+                            org.osgi.*,
+                            org.slf4j.*,
+                            javax.sql.*,
+                            javax.net.*,
+                            javax.naming.*,
+                            *;resolution:=optional
+                        </Import-Package>
+                    </instructions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

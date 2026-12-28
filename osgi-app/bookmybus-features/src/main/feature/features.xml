@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  BookMyBus Karaf feature repository.
+    feature:repo-add mvn:com.bookmybus/bookmybus-features/${project.version}/xml/features
+    feature:install bookmybus-module2
+-->
+<features name="bookmybus-${project.version}" xmlns="http://karaf.apache.org/xmlns/features/v1.6.0">
+
+    <!-- the shared contract: POJOs + service interfaces -->
+    <feature name="bookmybus-api" version="${project.version}">
+        <bundle>mvn:com.bookmybus/bookmybus-api/${project.version}</bundle>
+    </feature>
+
+    <!-- DatabaseService (JDBC to MySQL); settings in etc/com.bookmybus.persistence.cfg -->
+    <feature name="bookmybus-persistence" version="${project.version}">
+        <feature>scr</feature>
+        <feature>bookmybus-api</feature>
+        <bundle>mvn:com.bookmybus/bookmybus-persistence/${project.version}</bundle>
+    </feature>
+
+    <!-- Module 2: Route, Fleet & Trip Scheduling (FleetService) -->
+    <feature name="bookmybus-fleet" version="${project.version}">
+        <feature>scr</feature>
+        <feature>bookmybus-persistence</feature>
+        <bundle>mvn:com.bookmybus/bookmybus-fleet/${project.version}</bundle>
+    </feature>
+
+    <!-- Karaf shell commands (the CLI) -->
+    <feature name="bookmybus-commands" version="${project.version}">
+        <feature>shell</feature>
+        <feature>bookmybus-api</feature>
+        <bundle>mvn:com.bookmybus/bookmybus-commands/${project.version}</bundle>
+    </feature>
+
+    <!-- everything Module 2 needs, in one go -->
+    <feature name="bookmybus-module2" version="${project.version}">
+        <feature>bookmybus-fleet</feature>
+        <feature>bookmybus-commands</feature>
+    </feature>
+</features>
