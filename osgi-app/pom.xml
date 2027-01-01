@@ -15,6 +15,7 @@
         bookmybus-api          shared POJOs + service interfaces (exported packages)
         bookmybus-persistence  DatabaseService (JDBC, MySQL)
         bookmybus-fleet        Module 2: Route, Fleet & Trip Scheduling (FleetService)
+        bookmybus-feedback     Module 5: Feedback, Notifications & Operations Analytics (FeedbackService)
         bookmybus-commands     Karaf shell (CLI) commands
         bookmybus-features     Karaf feature repository that installs the bundles
     -->
@@ -22,6 +23,7 @@
         <module>bookmybus-api</module>
         <module>bookmybus-persistence</module>
         <module>bookmybus-fleet</module>
+        <module>bookmybus-feedback</module>
         <module>bookmybus-commands</module>
         <module>bookmybus-features</module>
     </modules>

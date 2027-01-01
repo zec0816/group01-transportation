@@ -49,7 +49,6 @@ import com.bookmybus.api.model.Driver;
 import com.bookmybus.api.model.DriverStatus;
 import com.bookmybus.api.model.MaintenanceRecord;
 import com.bookmybus.api.model.MaintenanceType;
-import com.bookmybus.api.model.NotificationType;
 import com.bookmybus.api.model.Route;
 import com.bookmybus.api.model.SeatLayout;
 import com.bookmybus.api.model.Timetable;
@@ -399,12 +398,14 @@ class FleetServiceImplTest {
 		Trip trip = schedule(vipBus, ahmad, tomorrowAt(8));
 		List<String> sent = new ArrayList<>();
 		fleet.bindPassengerProvider(t -> List.of(new AffectedPassenger(7L, "Mei Ling", "0198765432")));
-		fleet.bindFeedbackService(new FeedbackService() {
-			@Override
-			public void notify(Long userId, NotificationType type, String msg) {
-				sent.add(userId + " " + type + " " + msg);
-			}
-		});
+		// a proxy, so this test does not have to list every method Module 5 adds to its interface
+		fleet.bindFeedbackService((FeedbackService) java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+				new Class<?>[] { FeedbackService.class }, (proxy, method, args) -> {
+					if (method.getName().equals("notify") && args != null && args.length == 3) {
+						sent.add(args[0] + " " + args[1] + " " + args[2]);
+					}
+					return null;
+				}));
 
 		TripDisruption result = fleet.delayTrip(trip.getTripId(), 30, "Heavy traffic");
 		Trip delayed = result.trip();

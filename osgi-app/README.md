@@ -15,7 +15,7 @@ This is the OSGi version of Book-My-Bus. Each module is one OSGi bundle running 
 | `bookmybus-fleet` | Module 2 | done | `FleetServiceImpl`: routes, fleet and trip scheduling ([details below](#module-2-route-fleet--trip-scheduling)) |
 | `bookmybus-booking` | Module 3 | to do | `BookingServiceImpl`, which also implements `TripPassengerProvider` |
 | `bookmybus-payment` | Module 4 | to do | `PaymentServiceImpl` |
-| `bookmybus-feedback` | Module 5 | to do | `FeedbackServiceImpl`, which implements `FeedbackService` |
+| `bookmybus-feedback` | Module 5 | done | `FeedbackServiceImpl`: reviews, notifications, complaints, driver scores and dashboard ([details below](#module-5-feedback-notifications--operations-analytics)) |
 | `bookmybus-commands` | **shared** | in use | The Karaf shell commands, with one package and one command scope per module |
 | `bookmybus-features` | **shared** | in use | `features.xml`: one Karaf feature per module |
 
@@ -206,3 +206,57 @@ The script creates a route with a stop, two buses, two drivers and a trip. It th
 **For Module 3:** implement `TripPassengerProvider` in your booking bundle (`@Component(service = TripPassengerProvider.class)`). When a booking changes a trip's free seats, keep the `available_seats` column of the `trip` table in step.
 
 **For Module 5:** implement `FeedbackService`, keeping the `notify(Long userId, NotificationType type, String msg)` method as it is, and add your other methods.
+
+---
+
+## Module 5: Feedback, Notifications & Operations Analytics
+
+**Owner:** Aqmal Iman Bin Asmadi Yusri (22002569)
+**Bundles:** `bookmybus-feedback` (service), `commands/feedback` (CLI), feature `bookmybus-module5`
+
+`FeedbackServiceImpl` is a Declarative Services component:
+
+- `DatabaseService` and `FleetService` (Module 2) are required: Module 5 reads trips and drivers through Module 2, never from its tables.
+- `TripPassengerProvider`, `TripBoardingProvider` (both Module 3) and `PaymentSummaryProvider` (Module 4) are optional, dynamic references.
+
+> The commands bundle now needs both `FleetService` and `FeedbackService`, so install `bookmybus-all` (or `bookmybus-module5`, which brings Module 2 with it) instead of `bookmybus-module2` alone.
+
+### Business rules
+
+- **Reviews (UC-25):** only for a trip that has departed, only by a passenger who boarded it, and once per trip. Ratings run from 1 to 10. Only the author can edit.
+- **Driver score (UC-26):** 0 to 100 over the last 90 days: 70% average driver rating, 30% trips on time (delayed by 15 minutes at most). If only one of the two is known, it is the whole score. Fewer than 3 reviews makes the score provisional.
+- **Replies (UC-27):** replying notifies the author.
+- **Complaints (UC-28):** `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`; a resolved complaint can go back to `IN_PROGRESS`. Resolving needs a note. Each change notifies the passenger.
+- **Notifications (UC-29):** stored per user; email/SMS delivery is simulated in the log (`log:display | grep NOTIFICATION`). A background job sends one reminder per passenger and trip, 24 hours before departure.
+- **Dashboard (UC-30):** seats filled leaves out cancelled trips; the cancellation rate is cancelled trips divided by all trips. Exports to CSV or PDF.
+
+### Settings (PID `com.bookmybus.feedback`)
+
+`requireBoardingCheck` (true), `reminderHoursBefore` (24), `reminderCheckMinutes` (15), `scoreWindowDays` (90), `ratingWeightPercent` (70), `onTimeThresholdMinutes` (15), `minimumReviews` (3)
+
+Until Module 3 is installed nobody's boarding can be confirmed, so reviews are refused. For a stand-alone demo, set `requireBoardingCheck` to `false` (the demo script does this and switches it back).
+
+### Commands (`feedback:` scope)
+
+| Use case | Commands |
+|---|---|
+| UC-25 Submit Feedback | `submit`, `edit`, `list` |
+| UC-26 View Driver Performance Score | `driver-score` |
+| UC-27 Respond to Feedback | `list --unanswered`, `reply` |
+| UC-28 Manage Complaint Ticket | `complaint-lodge`, `complaint-list`, `complaint-show`, `complaint-update` |
+| UC-29 View Notification Centre | `notifications`, `notification-read`, `reminders-send` |
+| UC-30 View Operations Dashboard | `dashboard`, `report-export` |
+
+### Demo
+
+Run `demo/module2-demo.gosh` on an empty database, then `demo/module5-demo.gosh`.
+
+### What Module 5 needs from other modules
+
+| Interface | Other module | What happens without it |
+|---|---|---|
+| `TripPassengerProvider.passengersOf(trip)` | Module 3 | No reminders are sent |
+| `TripBoardingProvider.hasBoarded(userId, tripId)` | Module 3 | Reviews are refused (see `requireBoardingCheck`) |
+| `PaymentSummaryProvider.summarise(from, to)` | Module 4 | The dashboard shows revenue as not available |
+
+**For Module 3:** also call `FeedbackService.notify(userId, NotificationType.BOOKING_CONFIRMED, msg)` when a booking is confirmed.

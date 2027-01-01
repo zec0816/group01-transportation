@@ -38,10 +38,24 @@
         <feature>bookmybus-commands</feature>
     </feature>
 
+    <!-- Module 5: Feedback, Notifications & Operations Analytics (FeedbackService); reads trips and drivers from Module 2 -->
+    <feature name="bookmybus-feedback" version="${project.version}">
+        <feature>scr</feature>
+        <feature>bookmybus-fleet</feature>
+        <bundle>mvn:com.bookmybus/bookmybus-feedback/${project.version}</bundle>
+    </feature>
+
+    <!-- everything Module 5 needs, in one go -->
+    <feature name="bookmybus-module5" version="${project.version}">
+        <feature>bookmybus-feedback</feature>
+        <feature>bookmybus-commands</feature>
+    </feature>
+
     <!-- add your module's features above this line (e.g. bookmybus-user, bookmybus-module1) -->
 
     <!-- the whole system: add each module's feature here when it is ready -->
     <feature name="bookmybus-all" version="${project.version}">
         <feature>bookmybus-module2</feature>
+        <feature>bookmybus-module5</feature>
     </feature>
 </features>
