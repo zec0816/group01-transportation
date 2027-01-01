@@ -1,0 +1,39 @@
+# Module 5 demo: in the Karaf console run   source file:/<path-to>/osgi-app/demo/module5-demo.gosh
+# Run demo/module2-demo.gosh first on an empty bookmybus database, so trip 1 and driver 1 exist.
+# User ids (7, 8) stand for passengers; Module 1 will supply the real ones.
+echo "==== reviews: refused until the trip departs and boarding can be checked"
+feedback:submit 7 1 9 8 9 "Smooth ride, polite driver"
+fleet:trip-depart 1
+feedback:submit 7 1 9 8 9 "Smooth ride, polite driver"
+echo "==== switch the boarding check off at runtime (only until Module 3 is installed)"
+config:edit com.bookmybus.feedback
+config:property-set requireBoardingCheck false
+config:update
+sleep 2
+feedback:submit 7 1 9 8 9 "Smooth ride, polite driver"
+feedback:submit 8 1 6 5 6 "Aircond too cold"
+feedback:submit 7 1 1 1 1 "Second review of the same trip"
+feedback:edit --overall 10 1 7
+feedback:edit --overall 1 1 8
+feedback:list --unanswered
+feedback:reply 2 "Sorry about that, we have told the driver"
+echo "==== driver performance"
+feedback:driver-score
+echo "==== complaints"
+feedback:complaint-lodge --trip 1 8 BUS_CONDITION "Aircond too cold" "Seat 3A was freezing for the whole trip"
+feedback:complaint-update 1 CLOSED
+feedback:complaint-update 1 IN_PROGRESS "Checking with the workshop"
+feedback:complaint-update 1 RESOLVED "Thermostat replaced"
+feedback:complaint-show 1
+echo "==== notification centre"
+feedback:notifications 8
+feedback:notification-read 8
+feedback:notifications --unread 8
+echo "==== dashboard"
+feedback:dashboard --from 2027-01-01 --to 2027-01-31
+feedback:report-export --force --from 2027-01-01 --to 2027-01-31 CSV module5-report.csv
+feedback:report-export --force --from 2027-01-01 --to 2027-01-31 PDF module5-report.pdf
+echo "==== switch the boarding check back on"
+config:edit com.bookmybus.feedback
+config:property-set requireBoardingCheck true
+config:update
