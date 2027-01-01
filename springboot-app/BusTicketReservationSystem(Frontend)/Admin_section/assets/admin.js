@@ -19,6 +19,11 @@ const Admin = (() => {
     { page: "trips", href: "trips.html", icon: "bi-calendar-event", label: "Trips" },
     { page: "timetables", href: "timetables.html", icon: "bi-arrow-repeat", label: "Timetables" },
     { page: "maintenance", href: "maintenance.html", icon: "bi-tools", label: "Maintenance & Alerts" },
+    { section: "Feedback & Analytics" },
+    { page: "feedback", href: "feedback.html", icon: "bi-chat-square-text", label: "Feedback" },
+    { page: "complaints", href: "complaints.html", icon: "bi-exclamation-diamond", label: "Complaints" },
+    { page: "driver-scores", href: "driver-scores.html", icon: "bi-trophy", label: "Driver Performance" },
+    { page: "operations", href: "operations.html", icon: "bi-bar-chart", label: "Operations Dashboard" },
     { section: "Accounts" },
     { page: "users", href: "Admin_User_Deatils.html", icon: "bi-people", label: "Users" },
   ];
@@ -183,6 +188,7 @@ const Admin = (() => {
     SCHEDULED: "primary", DELAYED: "warning", DEPARTED: "info", COMPLETED: "success", CANCELLED: "secondary",
     ACTIVE: "success", RETIRED: "secondary", ON_LEAVE: "warning", INACTIVE: "secondary",
     EXPIRED: "danger", DUE_SOON: "warning", OPEN: "warning", DONE: "success",
+    IN_PROGRESS: "info", RESOLVED: "success", CLOSED: "secondary",
   };
   const badge = (status) => `<span class="badge text-bg-${BADGE[status] || "light"}">${esc(status)}</span>`;
 
