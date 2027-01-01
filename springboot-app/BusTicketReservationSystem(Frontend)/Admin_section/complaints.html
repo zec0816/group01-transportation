@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complaints · Book My Bus Admin</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./assets/admin.css">
+</head>
+<body data-page="complaints">
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <div class="page-header">
+      <div><h1>Complaints</h1><p>OPEN → IN PROGRESS → RESOLVED → CLOSED; the passenger is notified of every change</p></div>
+      <div><label class="form-label small text-muted mb-1" for="status-filter">Status</label>
+        <select class="form-select" id="status-filter"><option value="">All</option><option>OPEN</option><option>IN_PROGRESS</option><option>RESOLVED</option><option>CLOSED</option></select></div>
+    </div>
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead><tr><th>Ticket</th><th>Passenger</th><th>Trip</th><th>Category</th><th>Complaint</th><th>Status</th><th>Staff note</th><th>Updated</th><th></th></tr></thead>
+          <tbody id="complaints"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal fade" id="status-modal" tabindex="-1">
+  <div class="modal-dialog">
+    <form class="modal-content" id="status-form">
+      <div class="modal-header"><h5 class="modal-title">Update complaint</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+      <div class="modal-body">
+        <p id="status-summary"></p>
+        <label class="form-label" for="status-note">Note to the passenger <span id="status-required" class="text-muted"></span></label>
+        <textarea class="form-control" id="status-note" rows="3" maxlength="1000"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="status-save">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../config.js"></script>
+<script src="./assets/admin.js"></script>
+<script src="./scripts/complaints.js"></script>
+</body>
+</html>

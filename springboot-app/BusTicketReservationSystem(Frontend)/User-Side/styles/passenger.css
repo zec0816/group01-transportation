@@ -1,0 +1,9 @@
+/* Passenger pages of Module 5: feedback, complaints, notifications */
+body { background: #f1f5f9; color: #1e293b; }
+.navbar { background: #0e9e4d; }
+.navbar .nav-link { color: #e7f7ee; }
+.navbar .nav-link:hover, .navbar .nav-link.active { color: #fff; font-weight: 600; }
+.card { border: 1px solid #e2e8f0; border-radius: 12px; }
+.btn-success { background: #0e9e4d; border-color: #0e9e4d; }
+.unread { border-left: 4px solid #0e9e4d; }
+.messages { position: fixed; top: 1rem; right: 1rem; z-index: 2000; max-width: 400px; display: grid; gap: 0.5rem; }

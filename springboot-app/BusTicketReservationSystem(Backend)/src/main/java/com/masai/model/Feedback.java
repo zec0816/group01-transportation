@@ -1,72 +1,73 @@
 package com.masai.model;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonFormat.Shape;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.PastOrPresent;
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+import lombok.Getter;
 import lombok.NoArgsConstructor;
-import lombok.ToString;
+import lombok.Setter;
 
+/**
+ * Module 5 (modified) - one passenger's review of one trip.
+ *
+ * In the base app a review pointed at a bus, one-to-one, so a bus could be reviewed only once and
+ * often the wrong bus was recorded. A review now belongs to a dated trip, and the driver is copied
+ * from the trip when it is written, so the score stays with the person who actually drove.
+ * The table has a new name because the old one keeps its one-to-one unique keys.
+ */
 @Entity
-@Data
+@Table(name = "trip_feedback", uniqueConstraints = @UniqueConstraint(columnNames = { "user_id", "trip_id" }))
+@Getter
+@Setter
 @NoArgsConstructor
-@ToString
 public class Feedback {
-	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
-	private Integer feedbackId;
-	
-	@Min(value = 1, message = "Rating should be between 1 to 10")
-	@Max(value = 10, message = "Rating should be between 1 to 10")
-	private Integer driverRating;
-	
-	@Min(value = 1, message = "Rating should be between 1 to 10")
-	@Max(value = 10, message = "Rating should be between 1 to 10")
-	private Integer serviceRating;
-	
-	@Min(value = 1, message = "Rating should be between 1 to 10")
-	@Max(value = 10, message = "Rating should be between 1 to 10")
-	private Integer overallRating;
-	
-	private String comments;
-	
-	@JsonFormat(pattern = "yyyy-MM-dd", shape = Shape.STRING)
-	@PastOrPresent(message = "Date should be current date or past date")
-	private LocalDate feedbackDate = LocalDate.now();
-	
-	@JsonIgnore
-	@OneToOne
-	private User user;
-	
-	@JsonIgnore
-	@OneToOne
-	private Bus bus;
 
-	public Feedback(
-			@Min(value = 1, message = "Rating should be between 1 to 10") @Max(value = 10, message = "Rating should be between 1 to 10") Integer driverRating,
-			@Min(value = 1, message = "Rating should be between 1 to 10") @Max(value = 10, message = "Rating should be between 1 to 10") Integer serviceRating,
-			@Min(value = 1, message = "Rating should be between 1 to 10") @Max(value = 10, message = "Rating should be between 1 to 10") Integer overallRating,
-			String comments) {
-		super();
-		this.driverRating = driverRating;
-		this.serviceRating = serviceRating;
-		this.overallRating = overallRating;
-		this.comments = comments;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer feedbackId;
+
+	@Column(name = "user_id", nullable = false)
+	private Integer userId;
+
+	private String passengerName;
+
+	@ManyToOne(optional = false)
+	@JoinColumn(name = "trip_id")
+	private Trip trip;
+
+	@ManyToOne(optional = false)
+	private Driver driver;
+
+	private int driverRating;
+
+	private int serviceRating;
+
+	private int overallRating;
+
+	@Column(length = 1000)
+	private String comments;
+
+	private LocalDateTime createdAt;
+
+	/** Null until the author edits the review. */
+	private LocalDateTime updatedAt;
+
+	@Column(length = 1000)
+	private String reply;
+
+	private LocalDateTime repliedAt;
+
+	@Override
+	public String toString() {
+		return "Feedback [feedbackId=" + feedbackId + ", userId=" + userId + ", overallRating=" + overallRating + "]";
 	}
-	
-	
-	
 }

@@ -1,76 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Feedback - Book My Bus</title>
-    <link rel="stylesheet" href="../User-Side/styles/login.css">
-    <link rel="stylesheet" href="./styles/feedback.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback · Book My Bus</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="./styles/passenger.css">
 </head>
-
-<body>
-    <!-- The custom alert dialog -->
-    <div class="custom-alert" id="customAlert">
-        <div class="custom-alert-content">
-            <p id="customAlertMessage"></p>
-            <button onclick="closeCustomAlert()">OK</button>
-        </div>
-    </div>
-
-    <div id="customToastContainer"></div>
-    <!-- Account Section Starts Here -->
-    <section class="account-section bg_img" style="background: url(../User-Side/images/61f281283d54b1643282728.jpg) bottom left; ">
-        <div class="account-wrapper  sign-up">
-            <div class="account-form-wrapper">
-                <div class="account-header">
-                    <div class="left-content">
-                        <div class="logo mb-4">
-                            <a href="index.php"><img src="../User-Side/images/logo1-removebg-new.png" alt="Logo"></a>
-                        </div>
-                        <h3 class="title">Hello <span id="feedusername"></span></h3>
-                        <span>We Appericiate Your Feedback</span>
-                    </div>
-                </div>
-                <form class="account-form row" method="POST" id="add_form" name="add_form">
-                    <div class="form_element">
-                        <div class="form--group">
-                            <label for="driverRating">Driver Rating <span>(1-10):</span></label>
-                            <input id="driver" type="number" class="rating" name="driverRating" min="1" max="10" required>
-                             </div>
-                    </div>
-                    <div class="form_element">
-                        <div class="form--group">
-                            <label for="serviceRating">Service Rating  <span>(1-10):</span></label>
-                            <input id="service" type="number" class="rating"  name="serviceRating" min="1" max="10" required>
-                           </div>
-                    </div>
-                    <div class="form_element">
-                        <div class="form--group">
-                            <label for="overallRating">Overall Rating  <span>(1-10):</span></label>
-                            <input id="overall" type="number" class="rating" name="overallRating" min="1" max="10" required>
-                        </div>
-                    </div>
-                    <div class="form_element">
-                        <div class="form--group">
-                            <label for="comments">Comments:</label>
-                            <textarea id="comment" name="comments" class="rating" rows="5" column="40" spellcheck="false" ></textarea> </div>
-                    </div>
-                    <div class="form_element">
-                        <div class="btn">
-                            <div class="form--group">
-                                <button class="account-button w-100" type="button" onclick="addFeedback()">Submit</button>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </section>
-    <!-- Account Section Ends Here -->
-</body>
+<body data-page="feedback">
+<div id="nav"></div>
+<main class="container pb-5" style="max-width: 860px">
+  <h1 class="h3 mb-3">Feedback</h1>
+  <div class="card mb-4"><div class="card-body">
+    <h2 class="h5" id="form-title">Review a trip</h2>
+    <form id="review-form">
+      <div class="mb-3" id="trip-group"><label class="form-label" for="tripId">Trip</label>
+        <select class="form-select" name="tripId" id="tripId" required></select>
+        <div class="form-text">Trips you have travelled on appear here once they depart.</div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4"><label class="form-label" for="driverRating">Driver (1 to 10)</label>
+          <input class="form-control" type="number" min="1" max="10" name="driverRating" id="driverRating" required></div>
+        <div class="col-sm-4"><label class="form-label" for="serviceRating">Service (1 to 10)</label>
+          <input class="form-control" type="number" min="1" max="10" name="serviceRating" id="serviceRating" required></div>
+        <div class="col-sm-4"><label class="form-label" for="overallRating">Overall (1 to 10)</label>
+          <input class="form-control" type="number" min="1" max="10" name="overallRating" id="overallRating" required></div>
+      </div>
+      <div class="mb-3"><label class="form-label" for="comments">Comments (optional)</label>
+        <textarea class="form-control" name="comments" id="comments" rows="3" maxlength="1000"></textarea></div>
+      <button class="btn btn-success" id="save">Submit</button>
+      <button type="button" class="btn btn-light d-none" id="cancel-edit">Cancel</button>
+    </form>
+  </div></div>
+  <h2 class="h5">My reviews</h2>
+  <div id="reviews"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="../config.js"></script>
+<script src="./scripts/passenger.js"></script>
 <script src="./scripts/feedback.js"></script>
-
+</body>
 </html>
